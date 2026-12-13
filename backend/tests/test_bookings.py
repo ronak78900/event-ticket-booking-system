@@ -1,9 +1,14 @@
 """TDD tests for ticket booking, price snapshotting, and cancellation rules."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from threading import Barrier
 
 from fastapi.testclient import TestClient
 
+from app.config import Settings
+from app.main import create_app
 from tests.conftest import register_and_get_headers
 
 
@@ -241,3 +246,57 @@ def test_deleting_event_cascades_cleanly_without_server_error(
     deleted = client.delete(f"/api/events/{event['id']}", headers=admin_headers)
     assert deleted.status_code == 204
     assert client.get("/api/bookings/me", headers=user_headers).json() == []
+
+
+def test_concurrent_bookings_cannot_oversell_available_seats(tmp_path: Path) -> None:
+    """Two simultaneous bookings for 6 seats on a 10-seat event must allow only one."""
+    db_file = tmp_path / "concurrent_booking.db"
+    app = create_app(
+        Settings(
+            database_url=f"sqlite:///{db_file.as_posix()}",
+            jwt_secret_key="concurrent-test-secret-key-32bytes!",
+            admin_registration_secret="concurrent-admin-secret",
+            seed_demo_data=False,
+        )
+    )
+
+    with TestClient(app) as setup_client:
+        admin_hdrs = register_and_get_headers(
+            setup_client,
+            "Admin",
+            "admin-race@example.com",
+            admin_secret="concurrent-admin-secret",
+        )
+        user1_hdrs = register_and_get_headers(
+            setup_client, "User One", "u1-race@example.com"
+        )
+        user2_hdrs = register_and_get_headers(
+            setup_client, "User Two", "u2-race@example.com"
+        )
+        event = create_event(
+            setup_client,
+            admin_hdrs,
+            event_code="RACE-01",
+            seats_available=10,
+        )
+
+        barrier = Barrier(2)
+
+        def attempt_booking(headers: dict[str, str]) -> int:
+            thread_client = TestClient(app)
+            barrier.wait(timeout=5)
+            resp = thread_client.post(
+                f"/api/events/{event['id']}/book",
+                json={"tickets": 6},
+                headers=headers,
+            )
+            return resp.status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(attempt_booking, [user1_hdrs, user2_hdrs]))
+
+        assert sorted(statuses) == [201, 400]
+
+        events = setup_client.get("/api/events", headers=user1_hdrs).json()
+        remaining = next(e for e in events if e["id"] == event["id"])["seats_available"]
+        assert remaining == 4
