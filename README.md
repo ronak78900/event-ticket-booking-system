@@ -6,6 +6,36 @@ A full-stack Event Ticket Booking System built following **Test-Driven Developme
 
 ## Features & Architecture
 
+### System Architecture & Booking Lifecycle
+
+```mermaid
+flowchart LR
+    UI["React + Tailwind SPA"] -->|HTTPS / Bearer JWT| API["FastAPI Routers"]
+    API --> Auth["AuthService (bcrypt + PyJWT)"]
+    API --> Events["EventService (CRUD + Search)"]
+    API --> Bookings["BookingService (Atomic Seat Lock)"]
+    Auth --> DB[("SQLite (SQLAlchemy 2.0)")]
+    Events --> DB
+    Bookings --> DB
+```
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant API as FastAPI + BookingService
+    participant DB as SQLite (events & bookings)
+
+    U->>API: POST /api/events/:id/book { tickets }
+    API->>DB: Verify event is upcoming
+    API->>DB: UPDATE events SET seats_available = seats_available - N WHERE seats_available >= N
+    alt Seats sufficient (rowcount == 1)
+        API->>DB: INSERT bookings (total_price snapshot, status="confirmed")
+        API-->>U: 201 Created (BookingOut)
+    else Insufficient seats (rowcount == 0)
+        API-->>U: 400 Bad Request (seats unchanged)
+    end
+```
+
 ### Backend (`backend/`)
 - **Framework**: FastAPI with clean router -> service -> ORM layering.
 - **Database**: SQLite via SQLAlchemy 2.0 (`event_booking.db`, foreign-key enforcement enabled).
@@ -99,7 +129,7 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests --cov=app --cov-report=
 npm --prefix frontend test
 ```
 
-Latest verified results: **29 backend tests passed (98% coverage)** and **8 frontend component tests passed**. See [TEST_REPORT.md](TEST_REPORT.md) for the complete output and Vite production build report.
+Latest verified results: **30 backend tests passed (98% coverage)** and **8 frontend component tests passed**. See [TEST_REPORT.md](TEST_REPORT.md) for the complete output and Vite production build report.
 
 ---
 
