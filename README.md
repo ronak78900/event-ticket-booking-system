@@ -89,13 +89,17 @@ When the SQLite database is created on first startup (`SEED_DEMO_DATA=true`, ena
 
 ## Running Tests & Test Report
 
-Run the backend test suite with coverage from the repository root:
+Run the backend and frontend test suites from the repository root:
 
 ```powershell
+# Backend unit & integration tests with coverage
 backend\.venv\Scripts\python.exe -m pytest backend\tests --cov=app --cov-report=term-missing
+
+# Frontend component tests (Vitest + React Testing Library)
+npm --prefix frontend test
 ```
 
-Latest verified results: **29 passed, 98% total coverage**. See [TEST_REPORT.md](TEST_REPORT.md) for the complete test-by-test breakdown and Vite production build output.
+Latest verified results: **29 backend tests passed (98% coverage)** and **8 frontend component tests passed**. See [TEST_REPORT.md](TEST_REPORT.md) for the complete output and Vite production build report.
 
 ---
 

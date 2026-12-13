@@ -3,7 +3,8 @@
 ## Summary
 
 - **Backend Test Suite**: `29 passed, 0 failed` (`pytest 9.2.0` on Python `3.13.1`)
-- **Code Coverage**: `98%` (`506` statements, `10` missed)
+- **Backend Code Coverage**: `98%` (`506` statements, `10` missed)
+- **Frontend Test Suite**: `8 passed, 0 failed` (`vitest 5.1.2` + React Testing Library)
 - **Frontend Production Build**: `vite build` succeeded (`1587` modules transformed)
 
 ## Backend Test Execution (`pytest --cov=app --cov-report=term-missing`)
@@ -68,6 +69,18 @@ backend\app\services\event_service.py        88      2    98%   20, 133
 -----------------------------------------------------------------------
 TOTAL                                       506     10    98%
 ======================= 29 passed, 1 warning in 15.42s ========================
+```
+
+## Frontend Component Tests (`npm --prefix frontend test`)
+
+```text
+ RUN  v5.1.2 C:/Users/ronak/project/Event ticket booking/frontend
+
+ ✓ src/components/__tests__/AppComponents.test.jsx (8 tests) 628ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  2.76s
 ```
 
 ## Frontend Build Verification (`npm --prefix frontend run build`)
