@@ -121,3 +121,38 @@ class EventOut(BaseModel):
     ticket_price: float
     seats_available: int
     created_at: datetime
+
+
+class BookTicketsRequest(BaseModel):
+    """Payload for booking one or more tickets for an event."""
+
+    tickets: StrictInt = Field(..., ge=1)
+
+
+class BookingEventSummary(BaseModel):
+    """Embedded event snapshot returned with booking records."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_code: str
+    name: str
+    venue: str
+    category: str
+    date_time: datetime
+    ticket_price: float
+
+
+class BookingOut(BaseModel):
+    """Public representation of a ticket booking."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    event_id: int
+    tickets: int
+    total_price: float
+    booked_at: datetime
+    status: str
+    event: BookingEventSummary
