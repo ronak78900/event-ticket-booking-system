@@ -105,7 +105,23 @@ Latest verified results: **29 backend tests passed (98% coverage)** and **8 fron
 
 ## Screenshots
 
-> Add screenshots of the running application (Login/Register, Upcoming Events Dashboard, Booking Modal, My Bookings, and Admin Controls) under `docs/screenshots/` before final submission.
+### Login & Registration
+![Login and Registration](screenshots/login%20page%20.png)
+
+### Upcoming Events Dashboard & Filters
+![Upcoming Events Dashboard](screenshots/main%20page%201.png)
+
+### Event Cards, Sold-Out State & Admin Controls
+![Event Cards and Admin Controls](screenshots/main%20page%202.png)
+
+### Book Tickets Modal
+![Book Tickets Modal](screenshots/booking%20page%201%20.png)
+
+### My Bookings Page
+![My Bookings](screenshots/booking%20page%20.png)
+
+### Admin Update Event Modal
+![Admin Update Event](screenshots/booking%20update.png)
 
 ---
 
@@ -114,7 +130,7 @@ Latest verified results: **29 backend tests passed (98% coverage)** and **8 fron
 - **AI Tools Used**: Antigravity (powered by Gemini).
 - **How AI Was Used**:
   1. **Architecture & Planning**: Designed the layered FastAPI structure (`routers/`, `services/`, `models.py`, `schemas.py`, `security.py`) and planned the Red-Green-Refactor commit cadence.
-  2. **Test-Driven Development (TDD)**: Generated failing pytest specifications first (`test_auth.py`, `test_events.py`, `test_bookings.py`, `test_edge_cases_and_seed.py`) covering business rules such as atomic seat updates, price snapshotting, and cancellation authorization before implementing each module.
+  2. **Test-Driven Development (TDD)**: Generated failing pytest specifications (`test_auth.py`, `test_events.py`, `test_bookings.py`, `test_edge_cases_and_seed.py`) covering atomic seat updates, price snapshotting, and cancellation authorization before implementing each backend module, plus Vitest + React Testing Library component tests (`AppComponents.test.jsx`).
   3. **Frontend Implementation**: Scaffolded the React + Tailwind CSS SPA components (`AuthView`, `EventFilters`, `EventCard`, `BookModal`, `EventFormModal`, `AddSeatsModal`, `MyBookingsView`) and UTC date formatting helpers.
   4. **Verification & Documentation**: Ran automated test suites with coverage reporting, verified the Vite production build, and drafted documentation.
 - **Reflection on Workflow Impact**:
