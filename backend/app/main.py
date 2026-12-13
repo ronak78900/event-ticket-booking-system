@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import Settings
 from app.database import Base, create_db_engine, create_session_factory
 from app.routers import auth, bookings, events
+from app.seed import seed_demo_data
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -19,6 +20,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         Base.metadata.create_all(bind=engine)
+        if resolved_settings.seed_demo_data:
+            with session_factory() as db:
+                seed_demo_data(db)
         yield
         engine.dispose()
 
